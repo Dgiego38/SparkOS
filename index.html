@@ -1,1 +1,488 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d19">
+  <meta name="description" content="SparkOS UNIX : un bureau élégant inspiré de macOS, construit sur FreeBSD. Découvrez le système, ses applications et ses téléchargements.">
+  <meta property="og:title" content="SparkOS — UNIX, avec une étincelle">
+  <meta property="og:description" content="Un bureau libre, élégant et pensé pour rester simple.">
+  <meta property="og:type" content="website">
+  <title>SparkOS — UNIX, avec une étincelle</title>
+  <link rel="icon" href="assets/sparkos-mark.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #f5f7ff;
+      --muted: #a4adc4;
+      --faint: #737e99;
+      --bg: #090d19;
+      --panel: rgba(20, 28, 48, .70);
+      --line: rgba(207, 220, 255, .13);
+      --blue: #81a9ff;
+      --cyan: #72e0df;
+      --lavender: #b7a3ff;
+      --green: #88e0b0;
+      --radius: 26px;
+      --max: 1160px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 92px; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 75% -8%, rgba(90, 114, 226, .22), transparent 34rem),
+        radial-gradient(ellipse at 8% 28%, rgba(75, 182, 203, .08), transparent 30rem),
+        var(--bg);
+      font: 16px/1.65 "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    .wrap { width: min(var(--max), calc(100% - 44px)); margin-inline: auto; }
+    .topbar {
+      position: sticky; inset: 0 0 auto; z-index: 20;
+      border-bottom: 1px solid rgba(255,255,255,.07);
+      background: rgba(8, 12, 24, .72);
+      backdrop-filter: blur(24px) saturate(150%);
+      -webkit-backdrop-filter: blur(24px) saturate(150%);
+    }
+    .nav { min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 22px; }
+    .brand { display: inline-flex; align-items: center; gap: 11px; text-decoration: none; font: 800 17px/1 "Manrope", sans-serif; letter-spacing: -.04em; }
+    .brand img { width: 34px; height: 34px; filter: drop-shadow(0 0 15px rgba(104,160,255,.35)); }
+    .navlinks { display: flex; align-items: center; gap: 28px; }
+    .navlinks a { color: #c4cbe0; text-decoration: none; font-size: 13px; transition: color .18s ease; }
+    .navlinks a:hover { color: white; }
+    .navlinks .nav-download { padding: 9px 16px; border: 1px solid rgba(255,255,255,.16); border-radius: 999px; background: rgba(255,255,255,.07); color: white; }
+    .navlinks .nav-download:hover { background: rgba(255,255,255,.13); }
+    .menu-toggle { display: none; border: 1px solid var(--line); border-radius: 12px; color: white; background: #121a2d; padding: 8px 11px; font: inherit; }
 
+    .hero { position: relative; overflow: hidden; padding: 88px 0 70px; }
+    .hero::before {
+      content: ""; position: absolute; width: 660px; height: 660px; border-radius: 50%;
+      top: -365px; left: 50%; transform: translateX(-50%);
+      background: radial-gradient(circle, rgba(102,143,255,.19), rgba(92,117,231,.05) 43%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-grid { position: relative; display: grid; grid-template-columns: .9fr 1.1fr; align-items: center; gap: 50px; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 9px; color: #c6d3ff; font-size: 12px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
+    .spark { width: 7px; height: 7px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 18px var(--cyan); }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { max-width: 610px; margin: 19px 0 19px; font: 800 clamp(42px, 6vw, 72px)/1.02 "Manrope", sans-serif; letter-spacing: -.07em; }
+    .gradient-text { background: linear-gradient(100deg, #fff 5%, #c3d1ff 49%, #7de0df 100%); background-clip: text; -webkit-background-clip: text; color: transparent; }
+    .hero-copy { max-width: 500px; color: #b1bad0; font-size: 17px; line-height: 1.75; }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 27px; }
+    .button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 48px; padding: 0 19px; border: 1px solid transparent; border-radius: 14px; text-decoration: none; font-weight: 700; font-size: 14px; transition: transform .18s ease, box-shadow .18s ease, background .18s ease; }
+    .button:hover { transform: translateY(-2px); }
+    .button-primary { color: #07101f; background: linear-gradient(115deg, #a4c0ff, #76dedc); box-shadow: 0 9px 32px rgba(104,164,235,.22); }
+    .button-primary:hover { box-shadow: 0 12px 38px rgba(104,164,235,.35); }
+    .button-quiet { border-color: var(--line); color: #e8ecf8; background: rgba(255,255,255,.045); }
+    .fineprint { margin-top: 14px; color: var(--faint); font-size: 12px; }
+    .hero-art { position: relative; }
+    .hero-art::before { content:""; position:absolute; inset:12% 9% -8%; z-index:-1; border-radius:50%; background: rgba(68,111,205,.27); filter: blur(80px); }
+    .screen-frame { padding: 8px; border: 1px solid rgba(218,228,255,.2); border-radius: 20px; background: linear-gradient(145deg, rgba(255,255,255,.16), rgba(255,255,255,.025) 46%, rgba(95,124,188,.12)); box-shadow: 0 40px 100px rgba(0,0,0,.48), 0 0 0 1px rgba(255,255,255,.025) inset; transform: perspective(1300px) rotateY(-5deg) rotateX(2deg); }
+    .screen-frame img { display: block; width: 100%; aspect-ratio: 4/3; object-fit: cover; object-position: center; border-radius: 13px; }
+    .screen-caption { display: flex; justify-content: space-between; gap: 12px; padding: 10px 5px 2px; color: #b7c0d5; font-size: 11px; }
+    .caption-dot { display: inline-block; width: 6px; height: 6px; margin-right: 7px; border-radius: 50%; background: var(--green); vertical-align: 1px; }
+    .hero-orb { position: absolute; z-index: -1; width: 76px; height: 76px; right: -17px; top: -22px; border-radius: 23px; transform: rotate(12deg); background: linear-gradient(145deg, rgba(183,163,255,.35), rgba(114,224,223,.12)); border: 1px solid rgba(255,255,255,.2); box-shadow: 0 12px 35px rgba(70,80,170,.2); }
+
+    .trust-row { border-block: 1px solid rgba(255,255,255,.07); background: rgba(255,255,255,.018); }
+    .trust-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 18px; padding: 23px 0; }
+    .trust-item { display: flex; align-items: center; justify-content: center; gap: 11px; color: #c7cee0; font-size: 13px; }
+    .trust-item strong { display: block; color: white; font-size: 14px; }
+    .trust-icon { display: grid; place-items: center; width: 36px; height: 36px; flex: 0 0 36px; border: 1px solid var(--line); border-radius: 12px; color: #a9c5ff; background: rgba(123,158,242,.09); }
+
+    section { padding: 96px 0; }
+    .section-head { max-width: 690px; margin: 0 auto 42px; text-align: center; }
+    .section-kicker { color: #a9c2ff; font-size: 11px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+    h2 { margin: 11px 0 13px; font: 750 clamp(32px, 4vw, 46px)/1.13 "Manrope", sans-serif; letter-spacing: -.055em; }
+    .section-head p { margin: 0; color: var(--muted); font-size: 15px; }
+    .feature-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 15px; }
+    .feature-card { min-height: 225px; padding: 25px; border: 1px solid var(--line); border-radius: var(--radius); background: linear-gradient(145deg, rgba(24,33,56,.78), rgba(14,20,36,.67)); box-shadow: 0 15px 40px rgba(0,0,0,.12); transition: transform .2s ease, border-color .2s ease; }
+    .feature-card:hover { transform: translateY(-4px); border-color: rgba(143,177,255,.31); }
+    .feature-icon { display: grid; place-items: center; width: 43px; height: 43px; margin-bottom: 23px; border: 1px solid rgba(158,185,255,.18); border-radius: 15px; color: #b7cbff; background: linear-gradient(145deg, rgba(117,158,255,.2), rgba(100,220,210,.08)); }
+    .feature-card h3 { margin-bottom: 8px; font: 700 17px "Manrope",sans-serif; letter-spacing: -.025em; }
+    .feature-card p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.75; }
+
+    .apps { padding-top: 42px; }
+    .app-showcase { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .app-card { overflow: hidden; border: 1px solid var(--line); border-radius: 25px; background: rgba(19,27,46,.73); }
+    .app-card img { display: block; width: 100%; height: auto; aspect-ratio: 4/3; object-fit: cover; object-position: top center; border-bottom: 1px solid var(--line); }
+    .app-card-copy { padding: 20px 22px 23px; }
+    .app-card-copy h3 { margin: 0 0 5px; font: 700 16px "Manrope",sans-serif; }
+    .app-card-copy p { margin: 0; color: var(--muted); font-size: 13px; }
+    .gallery-note { margin: 17px 0 0; color: var(--faint); text-align: center; font-size: 12px; }
+
+    .split { display: grid; grid-template-columns: .9fr 1.1fr; align-items: center; gap: 64px; }
+    .split-copy h2 { margin-top: 12px; }
+    .split-copy p { color: var(--muted); }
+    .check-list { display: grid; gap: 13px; margin: 25px 0 0; padding: 0; list-style: none; }
+    .check-list li { display: flex; align-items: flex-start; gap: 11px; color: #d3d9e8; font-size: 14px; }
+    .check { display: inline-grid; place-items: center; width: 21px; height: 21px; flex: 0 0 21px; border-radius: 50%; color: #8be2c0; background: rgba(91,204,154,.12); font-size: 12px; font-weight: 800; }
+    .spec-card { padding: 28px; border: 1px solid var(--line); border-radius: 27px; background: linear-gradient(150deg, rgba(30,40,67,.83), rgba(13,19,34,.76)); box-shadow: 0 30px 70px rgba(0,0,0,.19); }
+    .spec-title { display:flex; align-items:center; gap:13px; padding-bottom:21px; border-bottom:1px solid var(--line); }
+    .spec-logo { display:grid; place-items:center; width:46px; height:46px; border:1px solid rgba(255,255,255,.16); border-radius:16px; background:linear-gradient(145deg,rgba(142,175,255,.2),rgba(99,213,215,.12)); }
+    .spec-title strong { display:block; font:700 15px "Manrope",sans-serif; }
+    .spec-title span { color:var(--muted); font-size:12px; }
+    .spec-list { display:grid; grid-template-columns:1fr 1fr; gap:0 20px; }
+    .spec-row { padding:15px 0; border-bottom:1px solid rgba(255,255,255,.07); }
+    .spec-row span { display:block; color:var(--faint); font-size:11px; }
+    .spec-row strong { display:block; margin-top:2px; color:#e4e9f5; font-size:13px; font-weight:600; }
+    .filesystem { display:flex; gap:9px; margin-top:18px; }
+    .fs-pill { flex:1; padding:13px; border:1px solid rgba(142,170,235,.15); border-radius:15px; background:rgba(255,255,255,.035); }
+    .fs-pill b { display:block; color:#c8d8ff; font-size:13px; }
+    .fs-pill span { color:var(--muted); font-size:11px; }
+
+    .install-section { padding-top: 32px; }
+    .steps { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; counter-reset: step; }
+    .step { position:relative; padding:22px; border:1px solid var(--line); border-radius:20px; background:rgba(19,27,46,.65); counter-increment:step; }
+    .step::before { content:"0" counter(step); display:block; margin-bottom:25px; color:#9bbaff; font:700 13px "Manrope",sans-serif; }
+    .step h3 { margin:0 0 7px; font:700 15px "Manrope",sans-serif; }
+    .step p { margin:0; color:var(--muted); font-size:12px; line-height:1.7; }
+    .warning { display:flex; gap:12px; max-width:820px; margin:23px auto 0; padding:15px 18px; border:1px solid rgba(255,190,103,.2); border-radius:16px; color:#e9d8bd; background:rgba(255,180,76,.055); font-size:12px; }
+    .warning strong { color:#ffe1a9; }
+
+    .download-panel { position:relative; overflow:hidden; padding:42px; border:1px solid rgba(166,193,255,.2); border-radius:30px; background:radial-gradient(ellipse at 94% 7%,rgba(113,169,255,.2),transparent 42%),linear-gradient(145deg,rgba(30,41,70,.9),rgba(13,19,34,.88)); box-shadow:0 25px 75px rgba(0,0,0,.25); }
+    .download-panel::after { content:""; position:absolute; right:-74px; bottom:-130px; width:300px; height:300px; border:1px solid rgba(255,255,255,.08); border-radius:50%; box-shadow:0 0 0 30px rgba(255,255,255,.018),0 0 0 65px rgba(255,255,255,.015); pointer-events:none; }
+    .download-grid { position:relative; z-index:1; display:grid; grid-template-columns:1fr auto; align-items:center; gap:32px; }
+    .download-panel h2 { margin:10px 0 9px; font-size:38px; }
+    .download-panel p { max-width:610px; margin:0; color:#b5bfd5; font-size:14px; }
+    .download-actions { display:grid; gap:10px; min-width:218px; }
+    .download-actions .button { width:100%; }
+    .release-info { min-height:20px; margin-top:13px!important; color:#95a2bb!important; font-size:11px!important; }
+    .checksum { display:inline-block; margin-top:18px; color:#c3d0ec; font-size:12px; text-decoration-color:rgba(195,208,236,.35); text-underline-offset:4px; }
+    .faq { display:grid; grid-template-columns:.7fr 1.3fr; gap:62px; }
+    .faq-intro p { color:var(--muted); font-size:14px; }
+    details { border-bottom:1px solid var(--line); }
+    summary { position:relative; padding:17px 32px 17px 0; cursor:pointer; color:#e6eaf5; font-size:14px; font-weight:600; list-style:none; }
+    summary::-webkit-details-marker { display:none; }
+    summary::after { content:"+"; position:absolute; right:3px; color:#9bbaff; font-size:19px; font-weight:400; }
+    details[open] summary::after { content:"−"; }
+    details p { margin:0; padding:0 20px 17px 0; color:var(--muted); font-size:13px; }
+    footer { border-top:1px solid rgba(255,255,255,.08); background:rgba(0,0,0,.12); }
+    .footer-row { display:flex; align-items:center; justify-content:space-between; gap:20px; padding:24px 0; color:var(--faint); font-size:12px; }
+    .footer-links { display:flex; gap:20px; }
+    .footer-links a { color:#aeb8cf; text-decoration:none; }
+    .footer-links a:hover { color:white; }
+    .reveal { opacity:0; transform:translateY(14px); transition:opacity .55s ease,transform .55s ease; }
+    .reveal.visible { opacity:1; transform:none; }
+    @media (max-width: 900px) {
+      .hero-grid { grid-template-columns:1fr; gap:38px; }
+      .hero-copy { max-width:640px; }
+      .hero-art { max-width:700px; margin-inline:auto; }
+      .screen-frame { transform:none; }
+      .trust-grid { grid-template-columns:repeat(2,1fr); }
+      .feature-grid { grid-template-columns:repeat(2,1fr); }
+      .split { grid-template-columns:1fr; gap:32px; }
+      .steps { grid-template-columns:repeat(2,1fr); }
+      .faq { grid-template-columns:1fr; gap:20px; }
+    }
+    @media (max-width: 640px) {
+      .wrap { width:min(100% - 30px,var(--max)); }
+      .nav { min-height:64px; }
+      .menu-toggle { display:block; }
+      .navlinks { display:none; position:absolute; inset:64px 14px auto; padding:13px; border:1px solid var(--line); border-radius:18px; background:rgba(12,18,33,.97); box-shadow:0 20px 55px rgba(0,0,0,.4); }
+      .navlinks.open { display:grid; gap:0; }
+      .navlinks a { padding:12px; }
+      .navlinks .nav-download { margin-top:5px; text-align:center; }
+      .hero { padding:61px 0 52px; }
+      h1 { font-size:48px; }
+      .hero-copy { font-size:15px; }
+      .actions { align-items:stretch; }
+      .actions .button { flex:1 1 100%; }
+      .trust-grid { gap:16px 5px; padding:18px 0; }
+      .trust-item { justify-content:flex-start; font-size:11px; }
+      .trust-item strong { font-size:12px; }
+      .trust-icon { width:31px;height:31px;flex-basis:31px; }
+      section { padding:70px 0; }
+      .feature-grid,.app-showcase { grid-template-columns:1fr; }
+      .feature-card { min-height:0; }
+      .app-card img { aspect-ratio:4/3; }
+      .spec-card { padding:20px; }
+      .spec-list { gap:0 12px; }
+      .filesystem { flex-direction:column; }
+      .steps { grid-template-columns:1fr; }
+      .step { padding:19px; }
+      .step::before { margin-bottom:14px; }
+      .download-panel { padding:26px 21px; }
+      .download-grid { grid-template-columns:1fr; gap:22px; }
+      .download-panel h2 { font-size:32px; }
+      .download-actions { min-width:0; }
+      .footer-row { align-items:flex-start; flex-direction:column; }
+      .footer-links { flex-wrap:wrap; gap:10px 18px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *,*::before,*::after { scroll-behavior:auto!important; transition:none!important; animation:none!important; }
+      .reveal { opacity:1; transform:none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <nav class="nav wrap" aria-label="Navigation principale">
+      <a class="brand" href="#" aria-label="SparkOS, accueil">
+        <img src="assets/sparkos-mark.svg" alt="">
+        <span>SparkOS</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="navlinks">Menu</button>
+      <div class="navlinks" id="navlinks">
+        <a href="#decouvrir">Découvrir</a>
+        <a href="#applications">Applications</a>
+        <a href="#installation">Installation</a>
+        <a href="#questions">FAQ</a>
+        <a class="nav-download" href="#telecharger">Télécharger <span aria-hidden="true">↓</span></a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-grid wrap">
+        <div>
+          <div class="eyebrow"><span class="spark"></span> FreeBSD, autrement</div>
+          <h1><span class="gradient-text">UNIX, avec une étincelle.</span></h1>
+          <p class="hero-copy">Un système libre construit sur FreeBSD, avec un bureau élégant, des outils utiles et une expérience pensée pour être accueillante dès le premier démarrage.</p>
+          <div class="actions">
+            <a class="button button-primary" href="#telecharger"><span aria-hidden="true">↓</span> Découvrir les téléchargements</a>
+            <a class="button button-quiet" href="https://github.com/Dgiego38/SparkOS" target="_blank" rel="noopener">Voir le projet sur GitHub <span aria-hidden="true">↗</span></a>
+          </div>
+          <p class="fineprint">SparkOS UNIX 1.0 · FreeBSD 14.2 · amd64 · BIOS &amp; UEFI</p>
+        </div>
+        <div class="hero-art">
+          <span class="hero-orb" aria-hidden="true"></span>
+          <div class="screen-frame">
+            <img src="assets/desktop-dark.png" alt="Bureau sombre SparkOS avec barre supérieure, fond abstrait et dock" fetchpriority="high">
+            <div class="screen-caption"><span><i class="caption-dot"></i> Bureau Liquid Glass</span><span>Capture réelle · VMware</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="trust-row">
+      <div class="trust-grid wrap">
+        <div class="trust-item"><span class="trust-icon" aria-hidden="true">⌘</span><span><strong>Libre &amp; ouvert</strong>Construit sur FreeBSD</span></div>
+        <div class="trust-item"><span class="trust-icon" aria-hidden="true">◈</span><span><strong>Deux choix de stockage</strong>ZFS ou UFS2</span></div>
+        <div class="trust-item"><span class="trust-icon" aria-hidden="true">✦</span><span><strong>Prêt à découvrir</strong>Applications intégrées</span></div>
+        <div class="trust-item"><span class="trust-icon" aria-hidden="true">✓</span><span><strong>Images hybrides</strong>UEFI et BIOS</span></div>
+      </div>
+    </div>
+
+    <section id="decouvrir">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div class="section-kicker">Un bureau qui vous ressemble</div>
+          <h2>La liberté UNIX.<br><span class="gradient-text">Une expérience plus douce.</span></h2>
+          <p>Les outils essentiels sont réunis dans une interface cohérente, familière et personnalisable — sans renoncer à la transparence de l’open source.</p>
+        </div>
+        <div class="feature-grid">
+          <article class="feature-card reveal">
+            <div class="feature-icon" aria-hidden="true">◌</div>
+            <h3>Liquid Glass</h3>
+            <p>Un thème sombre profond ou clair, des surfaces translucides, une barre de menus lisible et un dock flottant.</p>
+          </article>
+          <article class="feature-card reveal">
+            <div class="feature-icon" aria-hidden="true">⌕</div>
+            <h3>Tout à portée de main</h3>
+            <p>Launchpad, recherche rapide, centre de contrôle, Finder et raccourcis clavier pour garder un flux simple.</p>
+          </article>
+          <article class="feature-card reveal">
+            <div class="feature-icon" aria-hidden="true">◫</div>
+            <h3>Snapshots avec ZFS</h3>
+            <p>Choisissez ZFS pour la compression et les instantanés Time Machine, ou UFS2 pour une installation classique.</p>
+          </article>
+          <article class="feature-card reveal">
+            <div class="feature-icon" aria-hidden="true">⌁</div>
+            <h3>Compatibilité incluse</h3>
+            <p>Linuxulator, Wine et DXVK sont intégrés pour explorer les logiciels compatibles. Le résultat varie selon l’application et le matériel.</p>
+          </article>
+          <article class="feature-card reveal">
+            <div class="feature-icon" aria-hidden="true">◉</div>
+            <h3>Un premier démarrage guidé</h3>
+            <p>L’assistant vous aide à choisir la langue, le clavier, le fuseau horaire, le compte et l’apparence.</p>
+          </article>
+          <article class="feature-card reveal">
+            <div class="feature-icon" aria-hidden="true">⚙</div>
+            <h3>Vous gardez le contrôle</h3>
+            <p>FreeBSD reste au cœur du système. Les outils en ligne de commande et les fichiers de configuration restent accessibles.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="apps" id="applications">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div class="section-kicker">Des outils du quotidien</div>
+          <h2>Un bureau prêt à explorer.</h2>
+          <p>Des captures prises dans SparkOS sous VMware. L’apparence et les performances peuvent varier selon le matériel.</p>
+        </div>
+        <div class="app-showcase">
+          <article class="app-card reveal">
+            <img src="assets/settings.png" alt="Fenêtre Réglages SparkOS sur le bureau sombre" loading="lazy">
+            <div class="app-card-copy"><h3>Réglages</h3><p>Apparence, réseau, compte, session, mises à jour et outils système.</p></div>
+          </article>
+          <article class="app-card reveal">
+            <img src="assets/compatibility.png" alt="Centre de compatibilité Linux, Wine et DXVK" loading="lazy">
+            <div class="app-card-copy"><h3>Compatibilité</h3><p>État du Linuxulator, configuration Wine et installation de DXVK.</p></div>
+          </article>
+          <article class="app-card reveal">
+            <img src="assets/finder.png" alt="Gestionnaire de fichiers pcmanfm dans SparkOS" loading="lazy">
+            <div class="app-card-copy"><h3>Finder</h3><p>Accédez à vos fichiers, périphériques et dossiers personnels.</p></div>
+          </article>
+          <article class="app-card reveal">
+            <img src="assets/desktop-dark.png" alt="Bureau SparkOS avec dock et barre des menus" loading="lazy">
+            <div class="app-card-copy"><h3>Un bureau personnalisable</h3><p>Un thème sombre ou clair, un dock flottant et une barre de menus compacte.</p></div>
+          </article>
+        </div>
+        <p class="gallery-note">Les captures illustrent la version 1.0 actuelle ; elles ne constituent pas une promesse de compatibilité matérielle universelle.</p>
+      </div>
+    </section>
+
+    <section>
+      <div class="split wrap">
+        <div class="split-copy reveal">
+          <div class="section-kicker">Sous le verre, du solide</div>
+          <h2>La base FreeBSD.<br>La touche SparkOS.</h2>
+          <p>SparkOS assemble une base FreeBSD amd64, un environnement graphique léger et des outils maison. Il est conçu comme un projet communautaire et expérimental, pas comme une distribution prise en charge par Apple ou la FreeBSD Foundation.</p>
+          <ul class="check-list">
+            <li><span class="check">✓</span><span>FreeBSD 14.2-RELEASE, architecture amd64</span></li>
+            <li><span class="check">✓</span><span>Wayfire lorsque le matériel le permet ; repli Xorg/Labwc dans les environnements compatibles</span></li>
+            <li><span class="check">✓</span><span>Installation sur disque avec partitionnement GPT</span></li>
+            <li><span class="check">✓</span><span>Empreintes SHA-256 publiées avec les images</span></li>
+          </ul>
+        </div>
+        <div class="spec-card reveal">
+          <div class="spec-title">
+            <div class="spec-logo"><img src="assets/sparkos-mark.svg" width="27" height="27" alt=""></div>
+            <div><strong>SparkOS UNIX 1.0</strong><span>Fiche technique</span></div>
+          </div>
+          <div class="spec-list">
+            <div class="spec-row"><span>Système de base</span><strong>FreeBSD 14.2-RELEASE</strong></div>
+            <div class="spec-row"><span>Architecture</span><strong>amd64 / x86_64</strong></div>
+            <div class="spec-row"><span>Démarrage</span><strong>UEFI + BIOS</strong></div>
+            <div class="spec-row"><span>Environnement</span><strong>Wayfire · Labwc</strong></div>
+            <div class="spec-row"><span>Langue de l’installateur</span><strong>Français</strong></div>
+            <div class="spec-row"><span>Mises à jour</span><strong>À gérer avec prudence</strong></div>
+          </div>
+          <div class="filesystem">
+            <div class="fs-pill"><b>ZFS · recommandé</b><span>Compression, instantanés</span></div>
+            <div class="fs-pill"><b>UFS2</b><span>Système classique, simple</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="install-section" id="installation">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div class="section-kicker">Avant de commencer</div>
+          <h2>Installer en quelques étapes.</h2>
+          <p>Le support démarre directement sur l’installateur. Il ne lance pas de session Live de bureau.</p>
+        </div>
+        <div class="steps">
+          <article class="step reveal"><h3>Télécharger l’image</h3><p>Choisissez l’ISO interactive et vérifiez son empreinte SHA-256.</p></article>
+          <article class="step reveal"><h3>Démarrer sur le support</h3><p>Utilisez une clé USB ou une machine virtuelle. Secure Boot doit être désactivé.</p></article>
+          <article class="step reveal"><h3>Choisir le disque</h3><p>Sélectionnez ZFS ou UFS2 et confirmez le disque de destination.</p></article>
+          <article class="step reveal"><h3>Configurer SparkOS</h3><p>Après le redémarrage, l’OOBE prépare la langue, le compte et le bureau.</p></article>
+        </div>
+        <div class="warning reveal"><span aria-hidden="true">⚠</span><span><strong>Attention : l’installation efface entièrement le disque sélectionné.</strong> Sauvegardez vos fichiers et vérifiez soigneusement le nom du disque avant de confirmer. L’ISO automatique est destinée aux tests et peut effacer le premier disque détecté.</span></div>
+      </div>
+    </section>
+
+    <section id="telecharger">
+      <div class="wrap">
+        <div class="download-panel reveal">
+          <div class="download-grid">
+            <div>
+              <div class="section-kicker">Téléchargements officiels</div>
+              <h2>À vous de jouer.</h2>
+              <p>Les images et leurs sommes de contrôle sont distribuées depuis les Releases GitHub. Vérifiez toujours les empreintes avant d’écrire une ISO sur un support.</p>
+              <a class="checksum" href="https://github.com/Dgiego38/SparkOS/releases" target="_blank" rel="noopener">Consulter les versions et les sommes SHA-256 ↗</a>
+            </div>
+            <div class="download-actions">
+              <a class="button button-primary" href="https://github.com/Dgiego38/SparkOS/releases/latest/download/sparkos-unix-1.0-amd64.iso">ISO interactive <span aria-hidden="true">↓</span></a>
+              <a class="button button-quiet" href="https://github.com/Dgiego38/SparkOS/releases/latest/download/sparkos-unix-1.0-amd64-auto.iso">ISO automatique · tests</a>
+              <p class="release-info" id="release-info" aria-live="polite">Version 1.0 · FreeBSD 14.2 · amd64</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="questions">
+      <div class="faq wrap">
+        <div class="faq-intro reveal">
+          <div class="section-kicker">Questions fréquentes</div>
+          <h2>À savoir avant l’essai.</h2>
+          <p>SparkOS est un projet jeune. Consultez le dépôt et les guides pour connaître les limites et l’état des tests.</p>
+        </div>
+        <div class="reveal">
+          <details><summary>SparkOS fonctionne-t-il sur tous les PC ?</summary><p>Non. La prise en charge dépend du matériel et des pilotes FreeBSD. Le bureau a été testé dans VMware ; le chemin graphique DRM natif doit encore être validé sur différentes machines physiques.</p></details>
+          <details><summary>Puis-je l’essayer sans toucher à mon disque ?</summary><p>La version 1.0 démarre directement sur l’installateur et n’inclut pas de session Live. Essayez-la dans une machine virtuelle avec un disque virtuel dédié avant toute installation réelle.</p></details>
+          <details><summary>Quelle est la différence entre les deux ISO ?</summary><p>L’ISO interactive demande de choisir le disque et les options. L’ISO automatique est une image de test qui installe sans confirmation sur le premier disque détecté : ne la démarrez jamais avec un disque contenant des données à conserver.</p></details>
+          <details><summary>Est-ce un produit Apple ou un dérivé de macOS ?</summary><p>Non. SparkOS est un projet indépendant basé sur FreeBSD. Le style visuel s’inspire de conventions de bureau familières ; SparkOS n’est ni affilié à Apple ni approuvé par Apple.</p></details>
+          <details><summary>Comment vérifier l’intégrité du fichier ?</summary><p>Téléchargez le fichier de sommes SHA-256 depuis la même Release et comparez la valeur de l’ISO avec `Get-FileHash -Algorithm SHA256` sous PowerShell ou `sha256sum` sous Linux.</p></details>
+          <details><summary>Où signaler un problème ou contribuer ?</summary><p>Ouvrez une issue dans le dépôt GitHub. Décrivez le matériel, le mode de démarrage (UEFI/BIOS), le système de fichiers choisi et joignez les journaux utiles sans publier de données personnelles.</p></details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-row wrap">
+      <span>© <span id="year"></span> SparkOS · Projet communautaire libre.</span>
+      <div class="footer-links">
+        <a href="https://github.com/Dgiego38/SparkOS" target="_blank" rel="noopener">Code source ↗</a>
+        <a href="https://github.com/Dgiego38/SparkOS/issues" target="_blank" rel="noopener">Signaler un problème ↗</a>
+        <a href="https://www.freebsd.org/" target="_blank" rel="noopener">FreeBSD ↗</a>
+      </div>
+    </div>
+  </footer>
+  <script>
+    const menuButton = document.querySelector(".menu-toggle");
+    const navLinks = document.querySelector(".navlinks");
+    menuButton.addEventListener("click", () => {
+      const open = menuButton.getAttribute("aria-expanded") !== "true";
+      menuButton.setAttribute("aria-expanded", String(open));
+      navLinks.classList.toggle("open", open);
+    });
+    navLinks.addEventListener("click", event => {
+      if (event.target.closest("a")) {
+        navLinks.classList.remove("open");
+        menuButton.setAttribute("aria-expanded", "false");
+      }
+    });
+    document.getElementById("year").textContent = new Date().getFullYear();
+    if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const observer = new IntersectionObserver(entries => entries.forEach(entry => {
+        if (entry.isIntersecting) { entry.target.classList.add("visible"); observer.unobserve(entry.target); }
+      }), { threshold: .12 });
+      document.querySelectorAll(".reveal").forEach(element => observer.observe(element));
+    } else document.querySelectorAll(".reveal").forEach(element => element.classList.add("visible"));
+    fetch("https://api.github.com/repos/Dgiego38/SparkOS/releases?per_page=1")
+      .then(response => { if (!response.ok) throw new Error("release unavailable"); return response.json(); })
+      .then(releases => {
+        if (!Array.isArray(releases) || releases.length === 0) throw new Error("no release");
+        const release = releases[0];
+        const info = document.getElementById("release-info");
+        const date = new Date(release.published_at).toLocaleDateString("fr-FR");
+        info.textContent = `${release.name || release.tag_name} · publiée le ${date}`;
+        const assets = new Map((release.assets || []).map(asset => [asset.name, asset.browser_download_url]));
+        document.querySelectorAll(".download-actions .button").forEach((link, index) => {
+          const filename = index === 0 ? "sparkos-unix-1.0-amd64.iso" : "sparkos-unix-1.0-amd64-auto.iso";
+          link.href = assets.has(filename) ? assets.get(filename) : release.html_url;
+        });
+      }).catch(() => {
+        const info = document.getElementById("release-info");
+        info.textContent = "Les ISO ne sont pas encore publiées — consulter les Releases.";
+        document.querySelectorAll(".download-actions .button").forEach(link => {
+          link.href = "https://github.com/Dgiego38/SparkOS/releases";
+        });
+      });
+  </script>
+</body>
+</html>
