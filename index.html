@@ -351,6 +351,7 @@
           <ul class="check-list">
             <li><span class="check">✓</span><span>FreeBSD 14.2-RELEASE, architecture amd64</span></li>
             <li><span class="check">✓</span><span>Wayfire lorsque le matériel le permet ; repli Xorg/Labwc dans les environnements compatibles</span></li>
+            <li><span class="check">✓</span><span>Assistant GTK si le framebuffer est disponible et que 8 Gio de RAM sont présents ; repli texte sûr sinon</span></li>
             <li><span class="check">✓</span><span>Installation sur disque avec partitionnement GPT</span></li>
             <li><span class="check">✓</span><span>Empreintes SHA-256 publiées avec les images</span></li>
           </ul>
@@ -381,7 +382,7 @@
         <div class="section-head reveal">
           <div class="section-kicker">Avant de commencer</div>
           <h2>Installer en quelques étapes.</h2>
-          <p>Le support démarre directement sur l’installateur. Il ne lance pas de session Live de bureau.</p>
+          <p>Le support démarre directement sur l’assistant d’installation, sans session Live. Sur les machines compatibles, l’assistant est graphique ; le mode texte reste le repli pour les configurations modestes ou sans framebuffer.</p>
         </div>
         <div class="steps">
           <article class="step reveal"><h3>Télécharger l’image</h3><p>Choisissez l’ISO interactive et vérifiez son empreinte SHA-256.</p></article>
@@ -389,7 +390,7 @@
           <article class="step reveal"><h3>Choisir le disque</h3><p>Sélectionnez ZFS ou UFS2 et confirmez le disque de destination.</p></article>
           <article class="step reveal"><h3>Configurer SparkOS</h3><p>Après le redémarrage, l’OOBE prépare la langue, le compte et le bureau.</p></article>
         </div>
-        <div class="warning reveal"><span aria-hidden="true">⚠</span><span><strong>Attention : l’installation efface entièrement le disque sélectionné.</strong> Sauvegardez vos fichiers et vérifiez soigneusement le nom du disque avant de confirmer. L’ISO automatique est destinée aux tests et peut effacer le premier disque détecté.</span></div>
+        <div class="warning reveal"><span aria-hidden="true">⚠</span><span><strong>Attention : l’installation efface entièrement le disque sélectionné.</strong> Sauvegardez vos fichiers et vérifiez soigneusement le nom du disque avant de confirmer. L’assistant graphique requiert 8 Gio de RAM et un framebuffer ; sinon SparkOS revient au mode texte. L’ISO automatique est destinée aux tests et peut effacer le premier disque détecté.</span></div>
       </div>
     </section>
 
@@ -422,7 +423,7 @@
         </div>
         <div class="reveal">
           <details><summary>SparkOS fonctionne-t-il sur tous les PC ?</summary><p>Non. La prise en charge dépend du matériel et des pilotes FreeBSD. Le bureau a été testé dans VMware ; le chemin graphique DRM natif doit encore être validé sur différentes machines physiques.</p></details>
-          <details><summary>Puis-je l’essayer sans toucher à mon disque ?</summary><p>La version 1.0 démarre directement sur l’installateur et n’inclut pas de session Live. Essayez-la dans une machine virtuelle avec un disque virtuel dédié avant toute installation réelle.</p></details>
+          <details><summary>Puis-je l’essayer sans toucher à mon disque ?</summary><p>La version 1.0 démarre directement sur l’installateur et n’inclut pas de session Live. Essayez-la dans une machine virtuelle avec un disque virtuel dédié avant toute installation réelle. Le parcours graphique demande 8 Gio de RAM ; un mode texte de repli est prévu.</p></details>
           <details><summary>Quelle est la différence entre les deux ISO ?</summary><p>L’ISO interactive demande de choisir le disque et les options. L’ISO automatique est une image de test qui installe sans confirmation sur le premier disque détecté : ne la démarrez jamais avec un disque contenant des données à conserver.</p></details>
           <details><summary>Est-ce un produit Apple ou un dérivé de macOS ?</summary><p>Non. SparkOS est un projet indépendant basé sur FreeBSD. Le style visuel s’inspire de conventions de bureau familières ; SparkOS n’est ni affilié à Apple ni approuvé par Apple.</p></details>
           <details><summary>Comment vérifier l’intégrité du fichier ?</summary><p>Téléchargez le fichier de sommes SHA-256 depuis la même Release et comparez la valeur de l’ISO avec `Get-FileHash -Algorithm SHA256` sous PowerShell ou `sha256sum` sous Linux.</p></details>
